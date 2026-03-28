@@ -77,11 +77,7 @@ The typical workflow is:
 3. **Apply** &mdash; run `dsc config set` to bring your workspace to the
    desired state.
 
-<div align="center">
-
 [[images/dsc-databricks-how-flow.png]]
-
-</div>
 
 Learn more in [[Getting Started]] and [[Authentication]].
 
