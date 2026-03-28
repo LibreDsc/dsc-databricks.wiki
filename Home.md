@@ -24,8 +24,6 @@ against the actual state in your workspace, and applies only the changes needed.
 You write YAML or JSON documents that describe **what** your workspace should
 look like. `dsc-databricks` handles the **how**.
 
-[[images/dsc-databricks-how-flow.png]]
-
 <a name="why" />
 
 ## Why Use DSC for Databricks?
@@ -78,6 +76,12 @@ The typical workflow is:
    document.
 3. **Apply** &mdash; run `dsc config set` to bring your workspace to the
    desired state.
+
+<div align="center">
+
+[[images/dsc-databricks-how-flow.png]]
+
+</div>
 
 Learn more in [[Getting Started]] and [[Authentication]].
 
