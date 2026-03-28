@@ -24,6 +24,8 @@ against the actual state in your workspace, and applies only the changes needed.
 You write YAML or JSON documents that describe **what** your workspace should
 look like. `dsc-databricks` handles the **how**.
 
+[[images/dsc-databricks-how-flow.png]]
+
 <a name="why" />
 
 ## Why Use DSC for Databricks?
