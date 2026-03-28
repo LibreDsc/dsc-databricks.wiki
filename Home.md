@@ -24,7 +24,7 @@ look like. `dsc-databricks` handles the **how**.
 
 <a name="why" />
 
-## Why Use DSC for Databricks?
+## Why use Microsoft Desired State Configuration (DSC) for Databricks?
 
 - **Declarative** &mdash; define the end state, not the steps to get there.
 - **Idempotent** &mdash; run the same configuration repeatedly without side
