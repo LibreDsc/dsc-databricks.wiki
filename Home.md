@@ -1,7 +1,7 @@
 ## dsc-databricks
 
 `dsc-databricks` is a [Microsoft Desired State Configuration (DSC)][01] resource
-provider for managingDatabricks workspace and account resources. It ships as a
+provider for managing Databricks workspace and account resources. It ships as a
 single Go executable that implements all 14 resources through the standard DSC
 interface.
 
