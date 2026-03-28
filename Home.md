@@ -1,5 +1,3 @@
-## dsc-databricks
-
 [[images/dsc-databricks-logo-640.png]]
 
 `dsc-databricks` is a [Microsoft Desired State Configuration (DSC)][01] resource
@@ -14,7 +12,7 @@ interface.
 
 <a name="what" />
 
-## What Is dsc-databricks?
+## What is dsc-databricks?
 
 `dsc-databricks` is a command-line tool that lets you declare Databricks
 resources &mdash; users, groups, clusters, secrets, catalogs, and more &mdash;
