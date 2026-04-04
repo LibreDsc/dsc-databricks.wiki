@@ -14,6 +14,7 @@
    * <a href="#cluster">Cluster</a>
    * <a href="#clusterpolicy">ClusterPolicy</a>
    * <a href="#sqlwarehouse">SqlWarehouse</a>
+   * <a href="#sqlwarehousepermission">SqlWarehousePermission</a>
 1. <a href="#unitycatalog">Unity Catalog Resources</a>
    * <a href="#catalog">Catalog</a>
 1. <a href="#workspace">Workspace Resources</a>
@@ -91,6 +92,7 @@ dsc-databricks set -r LibreDsc.Databricks/User \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Workspace user Alice
   type: LibreDsc.Databricks/User
@@ -152,6 +154,7 @@ dsc-databricks get -r LibreDsc.Databricks/AccountUser \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Account user Bob
   type: LibreDsc.Databricks/AccountUser
@@ -201,6 +204,7 @@ dsc-databricks set -r LibreDsc.Databricks/Group \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Data Engineers group
   type: LibreDsc.Databricks/Group
@@ -256,6 +260,7 @@ dsc-databricks set -r LibreDsc.Databricks/ServicePrincipal \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: CI deploy service principal
   type: LibreDsc.Databricks/ServicePrincipal
@@ -296,6 +301,7 @@ dsc-databricks set -r LibreDsc.Databricks/SecretScope \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Application secrets scope
   type: LibreDsc.Databricks/SecretScope
@@ -340,6 +346,7 @@ dsc-databricks set -r LibreDsc.Databricks/Secret \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Database password
   type: LibreDsc.Databricks/Secret
@@ -389,6 +396,7 @@ dsc-databricks set -r LibreDsc.Databricks/SecretAcl \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Grant read access to data engineers
   type: LibreDsc.Databricks/SecretAcl
@@ -464,6 +472,7 @@ dsc-databricks set -r LibreDsc.Databricks/Cluster \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Analytics cluster
   type: LibreDsc.Databricks/Cluster
@@ -483,6 +492,7 @@ resources:
 **Create** a single-node cluster:
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Single node cluster
   type: LibreDsc.Databricks/Cluster
@@ -538,6 +548,7 @@ dsc-databricks set -r LibreDsc.Databricks/ClusterPolicy \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Data engineering cluster policy
   type: LibreDsc.Databricks/ClusterPolicy
@@ -602,6 +613,7 @@ dsc-databricks set -r LibreDsc.Databricks/SqlWarehouse \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Analytics SQL warehouse
   type: LibreDsc.Databricks/SqlWarehouse
@@ -617,6 +629,96 @@ resources:
 > * Editing a running warehouse triggers a restart.
 > * Delete gracefully stops the warehouse before deleting it.
 > * Setting `auto_stop_mins: 0` explicitly disables auto-stop.
+
+---
+
+<a name="sqlwarehousepermission" />
+
+### LibreDsc.Databricks/SqlWarehousePermission
+
+Manage permissions on Databricks SQL warehouses. Each resource instance
+represents a single principal's direct permission on a warehouse.
+
+**Properties:**
+
+| Property                 | Type   | Required      | Description                                                              |
+|--------------------------|--------|---------------|--------------------------------------------------------------------------|
+| `warehouse_id`           | string | Conditional   | Warehouse ID (provide this or `warehouse_name`)                          |
+| `warehouse_name`         | string | Conditional   | Warehouse name (resolved to ID automatically)                            |
+| `user_name`              | string | Conditional   | User to grant permission to (provide one principal)                      |
+| `group_name`             | string | Conditional   | Group to grant permission to                                             |
+| `service_principal_name` | string | Conditional   | Service principal to grant permission to                                 |
+| `permission_level`       | string | Yes (for set) | `CAN_MANAGE`, `CAN_MONITOR`, `CAN_USE`, `CAN_VIEW`, or `IS_OWNER`       |
+
+You must provide either `warehouse_id` or `warehouse_name`, and exactly one of
+`user_name`, `group_name`, or `service_principal_name`.
+
+**Grant** a group CAN_USE on a warehouse:
+
+```bash
+dsc-databricks set -r LibreDsc.Databricks/SqlWarehousePermission \
+  -i '{
+    "warehouse_name": "analytics-warehouse",
+    "group_name": "data-analysts",
+    "permission_level": "CAN_USE"
+  }'
+```
+
+**Get** the current permission for a user:
+
+```bash
+dsc-databricks get -r LibreDsc.Databricks/SqlWarehousePermission \
+  -i '{"warehouse_id": "abc123", "user_name": "alice@example.com"}'
+```
+
+**DSC configuration:**
+
+```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+- name: Grant analysts warehouse access
+  type: LibreDsc.Databricks/SqlWarehousePermission
+  properties:
+    warehouse_name: analytics-warehouse
+    group_name: data-analysts
+    permission_level: CAN_USE
+```
+
+With a dependency on the warehouse:
+
+```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+- name: analytics_warehouse
+  type: LibreDsc.Databricks/SqlWarehouse
+  properties:
+    name: analytics-warehouse
+    cluster_size: Small
+    auto_stop_mins: 15
+
+- name: analysts_permission
+  type: LibreDsc.Databricks/SqlWarehousePermission
+  properties:
+    warehouse_name: analytics-warehouse
+    group_name: data-analysts
+    permission_level: CAN_USE
+  dependsOn:
+  - "[resourceId('LibreDsc.Databricks/SqlWarehouse', 'analytics_warehouse')]"
+```
+
+**Export** all direct permissions across all warehouses:
+
+```bash
+dsc-databricks export -r LibreDsc.Databricks/SqlWarehousePermission
+```
+
+> **Behavior notes:**
+> * **Set** uses PATCH (`UpdatePermissions`) to add or update a single
+>   principal's permission without affecting other entries.
+> * **Delete** reads the current ACL, removes the target principal, and
+>   replaces the entire ACL via PUT (`SetPermissions`).
+> * Only **direct** (non-inherited) permissions are returned. Inherited
+>   permissions from the root object are not included.
 
 ---
 
@@ -663,6 +765,7 @@ dsc-databricks set -r LibreDsc.Databricks/Catalog \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Analytics catalog
   type: LibreDsc.Databricks/Catalog
@@ -715,6 +818,7 @@ dsc-databricks set -r LibreDsc.Databricks/Repo \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Production repo
   type: LibreDsc.Databricks/Repo
@@ -766,6 +870,7 @@ dsc-databricks set -r LibreDsc.Databricks/WorkspaceConf \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Limit token lifetime
   type: LibreDsc.Databricks/WorkspaceConf
@@ -824,6 +929,7 @@ dsc-databricks set -r LibreDsc.Databricks/WorkspaceSetting \
 **DSC configuration:**
 
 ```yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
 resources:
 - name: Restrict workspace admins
   type: LibreDsc.Databricks/WorkspaceSetting

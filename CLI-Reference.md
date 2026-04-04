@@ -184,32 +184,76 @@ how to invoke them. You typically do not need to call this directly.
 
 ## Using With the DSC Engine
 
-When you run `dsc config set --file config.dsc.yaml`, the DSC engine reads the
-manifest, identifies that `LibreDsc.Databricks/*` resources are handled by the
-`dsc-databricks` executable, and calls it automatically.
+When you run `dsc config set --file databricks.dsc.config.yaml`, the DSC engine
+reads the manifest, identifies that `LibreDsc.Databricks/*` resources are
+handled by the `dsc-databricks` executable, and calls it automatically.
 
-**Get the current state of a configuration document:**
+Below is a complete example that provisions a SQL warehouse, grants a group
+permission to use it, and stores a connection secret &mdash; all with proper
+dependency ordering:
+
+```yaml
+# databricks.dsc.config.yaml
+$schema: https://aka.ms/dsc/schemas/v3/bundled/config/document.json
+resources:
+  - name: app_secret_scope
+    type: LibreDsc.Databricks/SecretScope
+    properties:
+      scope: app-config
+
+  - name: db_password
+    type: LibreDsc.Databricks/Secret
+    properties:
+      scope: app-config
+      key: db-password
+      string_value: s3cret!
+    dependsOn:
+      - "[resourceId('LibreDsc.Databricks/SecretScope', 'app_secret_scope')]"
+
+  - name: analytics_warehouse
+    type: LibreDsc.Databricks/SqlWarehouse
+    properties:
+      name: analytics-warehouse
+      cluster_size: 2X-Small
+      auto_stop_mins: 10
+      min_num_clusters: 1
+      max_num_clusters: 1
+
+  - name: warehouse_users_permission
+    type: LibreDsc.Databricks/SqlWarehousePermission
+    properties:
+      warehouse_name: analytics-warehouse
+      group_name: users
+      permission_level: CAN_USE
+    dependsOn:
+      - "[resourceId('LibreDsc.Databricks/SqlWarehouse', 'analytics_warehouse')]"
+
+  - name: secret_acl_analysts
+    type: LibreDsc.Databricks/SecretAcl
+    properties:
+      scope: app-config
+      principal: users
+      permission: READ
+    dependsOn:
+      - "[resourceId('LibreDsc.Databricks/SecretScope', 'app_secret_scope')]"
+```
+
+**Get the current state of the configuration document:**
 
 ```bash
-dsc config get --file config.dsc.yaml
+dsc config get --file databricks.dsc.config.yaml
 ```
 
 **Test whether the actual state matches desired state:**
 
 ```bash
-dsc config test --file config.dsc.yaml
+dsc config test --file databricks.dsc.config.yaml
 ```
 
 **Apply the desired state:**
 
 ```bash
-dsc config set --file config.dsc.yaml
-```
-
-**Export all instances of a resource type via the engine:**
-
-```bash
-dsc resource export --resource LibreDsc.Databricks/User
+dsc config set --file databricks.dsc.config.yaml
 ```
 
 > For more information about Microsoft DSC commands, see the
